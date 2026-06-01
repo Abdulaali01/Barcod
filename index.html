@@ -4,57 +4,114 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>قارئ باركود</title>
+<title>نظام المنتجات والباركود</title>
 
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
+
 body{
     font-family:Tahoma;
-    background:#f5f5f5;
-    padding:20px;
+    background:#f3f5f7;
+    padding:15px;
+}
+
+.box{
+    background:#fff;
+    padding:15px;
+    border-radius:15px;
+    max-width:500px;
+    margin:auto;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
     text-align:center;
+    margin-bottom:15px;
 }
 
 button{
+    width:100%;
     background:#007bff;
     color:#fff;
     border:none;
-    padding:15px 25px;
-    border-radius:12px;
-    font-size:20px;
+    padding:14px;
+    border-radius:10px;
+    font-size:18px;
+    margin-top:10px;
     cursor:pointer;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:1px solid #ccc;
+    border-radius:10px;
+    font-size:16px;
 }
 
 #reader{
     width:100%;
-    max-width:400px;
-    margin:20px auto;
+    margin-top:15px;
     display:none;
 }
 
-#result{
-    margin-top:20px;
-    font-size:22px;
-    background:#fff;
-    padding:15px;
-    border-radius:12px;
+.result{
+    margin-top:15px;
+    background:#f7f7f7;
+    padding:12px;
+    border-radius:10px;
+    font-size:18px;
 }
+
+.profit{
+    color:green;
+    font-weight:bold;
+    font-size:22px;
+}
+
 </style>
 </head>
 
 <body>
 
-<h2>📷 مسح الباركود</h2>
+<div class="box">
+
+<h2>📦 إدارة المنتجات</h2>
 
 <button onclick="startScanner()">
-فتح ماسح الباركود
+📷 فتح ماسح الباركود
 </button>
 
 <div id="reader"></div>
 
-<div id="result">
-لا يوجد باركود
+<input type="text" id="barcode" placeholder="الباركود">
+
+<input type="text" id="productName" placeholder="اسم المنتج">
+
+<input type="number" id="qty" placeholder="الكمية" oninput="calculateProfit()">
+
+<input type="number" id="buyPrice" placeholder="سعر التكلفة الشرائية كامل" oninput="calculateProfit()">
+
+<input type="number" id="saleUnit" placeholder="سعر البيع للوحدة" oninput="calculateProfit()">
+
+<input type="number" id="saleWholesale" placeholder="سعر بيع الجملة">
+
+<input type="number" id="saleSingle" placeholder="سعر البيع المفرد" oninput="calculateProfit()">
+
+<div class="result">
+
+تكلفة القطعة الواحدة:
+<div id="unitCost">0</div>
+
+<br>
+
+مكسب البيع المفرد:
+<div class="profit" id="profit">0</div>
+
+</div>
+
 </div>
 
 <script>
@@ -70,20 +127,47 @@ function startScanner(){
     scanner.start(
         { facingMode: "environment" },
         {
-            fps: 10,
-            qrbox: 250
+            fps:10,
+            qrbox:250
         },
-        (decodedText)=>{
 
-            document.getElementById("result").innerHTML =
-            "✅ الباركود: <br><b>" + decodedText + "</b>";
+        function(decodedText){
+
+            document.getElementById("barcode").value = decodedText;
 
             scanner.stop();
-        },
-        (errorMessage)=>{
-        }
-    );
 
+            document.getElementById("reader").style.display="none";
+        },
+
+        function(error){}
+    );
+}
+
+function calculateProfit(){
+
+    let qty =
+    parseFloat(document.getElementById("qty").value) || 0;
+
+    let buyPrice =
+    parseFloat(document.getElementById("buyPrice").value) || 0;
+
+    let saleSingle =
+    parseFloat(document.getElementById("saleSingle").value) || 0;
+
+    let unitCost = 0;
+
+    if(qty > 0){
+        unitCost = buyPrice / qty;
+    }
+
+    let profit = saleSingle - unitCost;
+
+    document.getElementById("unitCost").innerHTML =
+    unitCost.toFixed(2);
+
+    document.getElementById("profit").innerHTML =
+    profit.toFixed(2);
 }
 
 </script>
