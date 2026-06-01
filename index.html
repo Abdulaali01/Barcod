@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
 
 <meta charset="UTF-8">
@@ -8,71 +9,75 @@
 <title>نظام مراقبة انتهاء المنتجات</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
 
+*{
+box-sizing:border-box;
+}
+
 body{
 font-family:Tahoma,Arial;
-background:#f4f6f9;
+background:#f4f6fb;
 margin:0;
 padding:15px;
-color:#111;
+color:#111827;
 }
 
 .box{
-max-width:1350px;
+max-width:1400px;
 margin:auto;
 background:#fff;
-padding:18px;
-border-radius:16px;
-box-shadow:0 5px 20px #0001;
+padding:20px;
+border-radius:18px;
+box-shadow:0 4px 20px #0001;
 }
 
 h2{
 text-align:center;
-margin:5px 0 20px;
-color:#0f172a;
+margin-bottom:20px;
 }
 
 .cards{
 display:grid;
 grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-gap:12px;
+gap:10px;
 margin-bottom:15px;
 }
 
 .card{
-padding:16px;
+padding:18px;
 border-radius:14px;
-text-align:center;
 color:#fff;
+text-align:center;
 font-weight:bold;
+font-size:18px;
 }
-
-.total{background:#2563eb}
-.good{background:#16a34a}
-.near{background:#eab308}
-.danger{background:#f97316}
-.expired{background:#dc2626}
 
 .card span{
 display:block;
-font-size:30px;
-margin-top:8px;
+font-size:34px;
+margin-top:10px;
 }
+
+.total{background:#2563eb;}
+.good{background:#16a34a;}
+.near{background:#eab308;}
+.danger{background:#f97316;}
+.expired{background:#dc2626;}
 
 .controls{
 display:grid;
-grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
-gap:8px;
-margin-bottom:12px;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:10px;
+margin-bottom:15px;
 }
 
 input,button{
-padding:10px;
+padding:12px;
 border-radius:10px;
 border:1px solid #ccc;
 font-size:15px;
@@ -102,13 +107,9 @@ background:#16a34a;
 background:#64748b;
 }
 
-.btn-orange{
-background:#f97316;
-}
-
 .search{
 width:100%;
-margin:10px 0;
+margin-bottom:10px;
 }
 
 table{
@@ -119,7 +120,7 @@ margin-top:10px;
 
 th,td{
 border:1px solid #ddd;
-padding:9px;
+padding:10px;
 text-align:center;
 font-size:14px;
 }
@@ -129,19 +130,19 @@ background:#0f172a;
 color:#fff;
 }
 
-tr.good-row{
+.good-row{
 background:#dcfce7;
 }
 
-tr.near-row{
+.near-row{
 background:#fef9c3;
 }
 
-tr.danger-row{
+.danger-row{
 background:#ffedd5;
 }
 
-tr.expired-row{
+.expired-row{
 background:#fee2e2;
 color:#991b1b;
 font-weight:bold;
@@ -150,13 +151,34 @@ font-weight:bold;
 .actions button{
 padding:6px 10px;
 margin:2px;
-font-size:13px;
+font-size:12px;
+}
+
+#scannerBox{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#000;
+z-index:9999;
+display:none;
 }
 
 #reader{
-width:320px;
-margin:15px auto;
-display:none;
+width:100%;
+height:100%;
+}
+
+.closeScan{
+position:absolute;
+top:20px;
+left:20px;
+z-index:99999;
+background:red;
+padding:12px 18px;
+border-radius:10px;
+font-size:18px;
 }
 
 @media(max-width:700px){
@@ -172,13 +194,26 @@ padding:6px;
 }
 
 </style>
+
 </head>
 
 <body>
 
+<div id="scannerBox">
+
+<button class="closeScan" onclick="closeScanner()">
+✖ إغلاق
+</button>
+
+<div id="reader"></div>
+
+</div>
+
 <div class="box" id="reportArea">
 
-<h2>📦 نظام مراقبة انتهاء المنتجات الغذائية</h2>
+<h2>
+📦 نظام مراقبة انتهاء المنتجات الغذائية
+</h2>
 
 <div class="cards">
 
@@ -188,7 +223,7 @@ padding:6px;
 </div>
 
 <div class="card good">
-سليم
+السليمة
 <span id="goodCount">0</span>
 </div>
 
@@ -219,13 +254,15 @@ padding:6px;
 
 <input id="expiryDate" type="date">
 
-<button onclick="addProduct()">➕ إضافة المنتج</button>
+<button onclick="startBarcode()">
+📷 امسح الباركود
+</button>
 
-<button onclick="startBarcode()">📷 قراءة باركود</button>
+<button onclick="addProduct()">
+➕ إضافة المنتج
+</button>
 
 </div>
-
-<div id="reader"></div>
 
 <input
 class="search"
@@ -243,11 +280,11 @@ placeholder="🔍 بحث باسم المنتج أو الباركود">
 السليمة
 </button>
 
-<button onclick="filterStatus('قريب انتهاء')" class="btn-orange">
-قريبة الانتهاء
+<button onclick="filterStatus('قريب انتهاء')">
+قريب انتهاء
 </button>
 
-<button onclick="filterStatus('خطر')" class="btn-orange">
+<button onclick="filterStatus('خطر')">
 الخطر
 </button>
 
@@ -263,10 +300,6 @@ placeholder="🔍 بحث باسم المنتج أو الباركود">
 📄 تصدير PDF
 </button>
 
-<button onclick="clearAll()" class="btn-red">
-🗑️ حذف الكل
-</button>
-
 </div>
 
 <table id="productsTable">
@@ -274,14 +307,16 @@ placeholder="🔍 بحث باسم المنتج أو الباركود">
 <thead>
 
 <tr>
+
 <th>#</th>
 <th>اسم المنتج</th>
 <th>الكمية</th>
 <th>الباركود</th>
-<th>تاريخ الانتهاء</th>
-<th>الأيام المتبقية</th>
+<th>الانتهاء</th>
+<th>المتبقي</th>
 <th>الحالة</th>
-<th>إجراء</th>
+<th>الإجراء</th>
+
 </tr>
 
 </thead>
@@ -301,11 +336,29 @@ let currentFilter = "all";
 
 let editIndex = null;
 
+let scanner = null;
+
 function saveData(){
 
 localStorage.setItem(
 "expiryProducts",
 JSON.stringify(products)
+);
+
+}
+
+function calcDays(date){
+
+const today = new Date();
+
+today.setHours(0,0,0,0);
+
+const expiry = new Date(date);
+
+expiry.setHours(0,0,0,0);
+
+return Math.ceil(
+(expiry - today) / (1000 * 60 * 60 * 24)
 );
 
 }
@@ -334,29 +387,13 @@ return "good-row";
 
 }
 
-function calcDays(date){
-
-const today = new Date();
-
-today.setHours(0,0,0,0);
-
-const expiry = new Date(date);
-
-expiry.setHours(0,0,0,0);
-
-return Math.ceil(
-(expiry - today) / (1000 * 60 * 60 * 24)
-);
-
-}
-
 function addProduct(){
 
 const name =
 document.getElementById("productName").value.trim();
 
 const quantity =
-document.getElementById("quantity").value;
+document.getElementById("quantity").value || 1;
 
 const barcode =
 document.getElementById("barcode").value.trim();
@@ -364,19 +401,32 @@ document.getElementById("barcode").value.trim();
 const expiryDate =
 document.getElementById("expiryDate").value;
 
-if(!name || !quantity || !expiryDate){
+if(!barcode){
 
-alert("أدخل البيانات كاملة");
+alert("قم بمسح الباركود");
 
 return;
 
 }
 
+if(!expiryDate){
+
+alert("حدد تاريخ الانتهاء");
+
+return;
+
+}
+
+const finalName =
+name || "منتج " + barcode;
+
 const item = {
-name,
-quantity,
-barcode,
-expiryDate
+
+name: finalName,
+quantity: quantity,
+barcode: barcode,
+expiryDate: expiryDate
+
 };
 
 if(editIndex !== null){
@@ -403,6 +453,8 @@ saveData();
 
 renderTable();
 
+alert("✅ تمت إضافة المنتج");
+
 }
 
 function renderTable(){
@@ -415,7 +467,6 @@ tbody.innerHTML = "";
 const search =
 document.getElementById("searchInput")
 .value
-.trim()
 .toLowerCase();
 
 let total=0;
@@ -442,11 +493,11 @@ if(status==="منتهي") expired++;
 
 const matchSearch =
 p.name.toLowerCase().includes(search) ||
-(p.barcode || "").toLowerCase().includes(search);
+p.barcode.toLowerCase().includes(search);
 
 const matchFilter =
-currentFilter === "all" ||
-status === currentFilter;
+currentFilter==="all" ||
+status===currentFilter;
 
 if(matchSearch && matchFilter){
 
@@ -457,17 +508,11 @@ tr.className = getRowClass(status);
 tr.innerHTML = `
 
 <td>${index+1}</td>
-
 <td>${p.name}</td>
-
 <td>${p.quantity}</td>
-
-<td>${p.barcode || "-"}</td>
-
+<td>${p.barcode}</td>
 <td>${p.expiryDate}</td>
-
 <td>${days}</td>
-
 <td>${status}</td>
 
 <td class="actions">
@@ -492,13 +537,9 @@ tbody.appendChild(tr);
 });
 
 document.getElementById("totalCount").textContent = total;
-
 document.getElementById("goodCount").textContent = good;
-
 document.getElementById("nearCount").textContent = near;
-
 document.getElementById("dangerCount").textContent = danger;
-
 document.getElementById("expiredCount").textContent = expired;
 
 }
@@ -533,25 +574,65 @@ renderTable();
 
 }
 
-function clearAll(){
-
-if(confirm("سيتم حذف جميع المنتجات")){
-
-products = [];
-
-saveData();
-
-renderTable();
-
-}
-
-}
-
 function filterStatus(status){
 
 currentFilter = status;
 
 renderTable();
+
+}
+
+function startBarcode(){
+
+document.getElementById("scannerBox").style.display = "block";
+
+scanner = new Html5Qrcode("reader");
+
+scanner.start(
+
+{
+facingMode:"environment"
+},
+
+{
+fps:10,
+qrbox:{width:300,height:300}
+},
+
+(decodedText)=>{
+
+navigator.vibrate?.(300);
+
+document.getElementById("barcode").value =
+decodedText;
+
+closeScanner();
+
+alert("✅ تم مسح الباركود");
+
+},
+
+(errorMessage)=>{
+
+}
+
+);
+
+}
+
+function closeScanner(){
+
+if(scanner){
+
+scanner.stop().then(()=>{
+
+scanner.clear();
+
+});
+
+}
+
+document.getElementById("scannerBox").style.display = "none";
 
 }
 
@@ -569,8 +650,8 @@ return {
 "اسم المنتج": p.name,
 "الكمية": p.quantity,
 "الباركود": p.barcode,
-"تاريخ الانتهاء": p.expiryDate,
-"الأيام المتبقية": days,
+"الانتهاء": p.expiryDate,
+"المتبقي": days,
 "الحالة": status
 
 };
@@ -584,7 +665,7 @@ const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(
 wb,
 ws,
-"تقرير المنتجات"
+"المنتجات"
 );
 
 XLSX.writeFile(
@@ -607,21 +688,19 @@ canvas.toDataURL("image/png");
 const pdf =
 new jspdf.jsPDF("l","mm","a4");
 
-const pageWidth =
+const width =
 pdf.internal.pageSize.getWidth();
 
-const imgWidth = pageWidth;
-
-const imgHeight =
-canvas.height * imgWidth / canvas.width;
+const height =
+canvas.height * width / canvas.width;
 
 pdf.addImage(
 imgData,
 "PNG",
 0,
 0,
-imgWidth,
-imgHeight
+width,
+height
 );
 
 pdf.save("تقرير_المنتجات.pdf");
@@ -630,70 +709,9 @@ pdf.save("تقرير_المنتجات.pdf");
 
 }
 
-function startBarcode(){
-
-document.getElementById("reader").style.display = "block";
-
-const html5QrCode = new Html5Qrcode("reader");
-
-html5QrCode.start(
-
-{ facingMode: "environment" },
-
-{
-fps:10,
-qrbox:250
-},
-
-(decodedText)=>{
-
-document.getElementById("barcode").value =
-decodedText;
-
-html5QrCode.stop();
-
-document.getElementById("reader").innerHTML = "";
-
-document.getElementById("reader").style.display = "none";
-
-alert("تم قراءة الباركود");
-
-},
-
-(errorMessage)=>{
-
-}
-
-);
-
-}
-
 window.onload = function(){
 
 renderTable();
-
-const warningCount =
-products.filter(p=>{
-
-const days = calcDays(p.expiryDate);
-
-return days <= 7;
-
-}).length;
-
-if(warningCount > 0){
-
-setTimeout(()=>{
-
-alert(
-"⚠️ يوجد "
-+ warningCount +
-" منتج منتهي أو قريب انتهاء"
-);
-
-},500);
-
-}
 
 }
 
