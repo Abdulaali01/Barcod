@@ -2,18 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>نظام مراقبة انتهاء المنتجات الغذائية</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 body {
   font-family: Tahoma, Arial, sans-serif;
   background: #f0f2f5;
   padding: 15px;
   color: #1a1a1a;
+  touch-action: manipulation;
 }
 .container {
   max-width: 1400px;
@@ -43,6 +44,7 @@ h2 {
   cursor: pointer;
   transition: transform 0.2s, box-shadow 0.2s;
   user-select: none;
+  -webkit-user-select: none;
 }
 .card:hover {
   transform: translateY(-3px);
@@ -78,6 +80,8 @@ input, select, button {
   border: 1px solid #d1d5db;
   font-size: 15px;
   font-family: inherit;
+  -webkit-appearance: none;
+  appearance: none;
 }
 input:focus, select:focus {
   outline: none;
@@ -90,6 +94,8 @@ input:focus, select:focus {
   font-weight: bold;
   color: #fff;
   transition: opacity 0.2s;
+  display: inline-block;
+  text-align: center;
 }
 .btn:hover { opacity: 0.9; }
 .btn-blue { background: #2563eb; }
@@ -242,28 +248,28 @@ tr:hover { background: #f8fafc; }
     </div>
   </div>
 
-  <!-- Add Form -->
+  <!-- Add Form - NO form tag! -->
   <div class="form-row">
-    <input type="text" id="productName" placeholder="اسم المنتج">
-    <input type="number" id="quantity" placeholder="الكمية" value="1">
-    <input type="text" id="barcode" placeholder="الباركود">
-    <input type="date" id="expiryDate" placeholder="تاريخ الانتهاء">
-    <button type="button" class="btn btn-blue" id="scanBtn">📷 امسح الباركود</button>
-    <button type="button" class="btn btn-green" id="addBtn">➕ إضافة المنتج</button>
+    <input type="text" id="productName" placeholder="اسم المنتج" autocomplete="off">
+    <input type="number" id="quantity" placeholder="الكمية" value="1" autocomplete="off">
+    <input type="text" id="barcode" placeholder="الباركود" autocomplete="off">
+    <input type="date" id="expiryDate" placeholder="تاريخ الانتهاء" autocomplete="off">
+    <button type="button" class="btn btn-blue" id="scanBtn" onclick="openScannerPage(); return false;">📷 امسح الباركود</button>
+    <button type="button" class="btn btn-green" id="addBtn" onclick="doAddProduct(); return false;">➕ إضافة المنتج</button>
   </div>
 
   <!-- Search -->
-  <input type="text" class="search-box" id="searchInput" placeholder="🔍 بحث باسم المنتج أو الباركود">
+  <input type="text" class="search-box" id="searchInput" placeholder="🔍 بحث باسم المنتج أو الباركود" autocomplete="off">
 
   <!-- Filter Buttons -->
   <div class="filter-btns">
-    <button type="button" class="btn btn-gray" onclick="setFilter('all')">عرض الكل</button>
-    <button type="button" class="btn btn-green" onclick="setFilter('سليم')">السليمة</button>
-    <button type="button" class="btn" style="background:#eab308;color:#1a1a1a;" onclick="setFilter('قريب انتهاء')">قريب انتهاء</button>
-    <button type="button" class="btn btn-orange" onclick="setFilter('خطر')">الخطر</button>
-    <button type="button" class="btn btn-red" onclick="setFilter('منتهي')">المنتهية</button>
-    <button type="button" class="btn btn-green" onclick="exportExcel()">📊 تصدير Excel</button>
-    <button type="button" class="btn btn-red" onclick="exportPDF()">📄 تصدير PDF</button>
+    <button type="button" class="btn btn-gray" onclick="setFilter('all'); return false;">عرض الكل</button>
+    <button type="button" class="btn btn-green" onclick="setFilter('سليم'); return false;">السليمة</button>
+    <button type="button" class="btn" style="background:#eab308;color:#1a1a1a;" onclick="setFilter('قريب انتهاء'); return false;">قريب انتهاء</button>
+    <button type="button" class="btn btn-orange" onclick="setFilter('خطر'); return false;">الخطر</button>
+    <button type="button" class="btn btn-red" onclick="setFilter('منتهي'); return false;">المنتهية</button>
+    <button type="button" class="btn btn-green" onclick="exportExcel(); return false;">📊 تصدير Excel</button>
+    <button type="button" class="btn btn-red" onclick="exportPDF(); return false;">📄 تصدير PDF</button>
   </div>
 
   <!-- Main Table -->
@@ -290,7 +296,7 @@ tr:hover { background: #f8fafc; }
   <div class="modal-box">
     <div class="modal-header">
       <h3 id="modalTitle">المنتجات</h3>
-      <button type="button" class="modal-close" onclick="closeFilterModal()">×</button>
+      <button type="button" class="modal-close" onclick="closeFilterModal(); return false;">×</button>
     </div>
     <div class="modal-body">
       <table id="modalTable">
@@ -313,9 +319,17 @@ tr:hover { background: #f8fafc; }
 
 <script>
 // ===== DATA =====
-let products = JSON.parse(localStorage.getItem("expiryProducts") || "[]");
-let currentFilter = "all";
-let editIndex = null;
+var products = [];
+try {
+  var stored = localStorage.getItem("expiryProducts");
+  if (stored) {
+    products = JSON.parse(stored);
+  }
+} catch(e) {
+  products = [];
+}
+var currentFilter = "all";
+var editIndex = null;
 
 // ===== HELPERS =====
 function saveData() {
@@ -323,9 +337,9 @@ function saveData() {
 }
 
 function calcDays(dateStr) {
-  const today = new Date();
+  var today = new Date();
   today.setHours(0, 0, 0, 0);
-  const expiry = new Date(dateStr);
+  var expiry = new Date(dateStr);
   expiry.setHours(0, 0, 0, 0);
   return Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
 }
@@ -344,29 +358,23 @@ function getRowClass(status) {
   return "good-row";
 }
 
-// ===== ADD PRODUCT =====
-function addProduct() {
-  console.log("addProduct called!");
-
-  const name = document.getElementById("productName").value.trim();
-  const quantity = document.getElementById("quantity").value || 1;
-  const barcode = document.getElementById("barcode").value.trim();
-  const expiryDate = document.getElementById("expiryDate").value;
-
-  console.log("Values:", {name, quantity, barcode, expiryDate});
+// ===== ADD PRODUCT - MAIN FUNCTION =====
+function doAddProduct() {
+  var name = document.getElementById("productName").value.trim();
+  var quantity = document.getElementById("quantity").value || 1;
+  var barcode = document.getElementById("barcode").value.trim();
+  var expiryDate = document.getElementById("expiryDate").value;
 
   if (!barcode) {
     alert("⚠️ قم بإدخال الباركود أو مسحه");
-    document.getElementById("barcode").focus();
     return false;
   }
   if (!expiryDate) {
     alert("⚠️ حدد تاريخ الانتهاء");
-    document.getElementById("expiryDate").focus();
     return false;
   }
 
-  const item = {
+  var item = {
     name: name || ("منتج " + barcode),
     quantity: quantity,
     barcode: barcode,
@@ -394,16 +402,17 @@ function addProduct() {
 
 // ===== RENDER TABLE =====
 function renderTable() {
-  const tbody = document.getElementById("tableBody");
-  const search = document.getElementById("searchInput").value.toLowerCase().trim();
+  var tbody = document.getElementById("tableBody");
+  var search = document.getElementById("searchInput").value.toLowerCase().trim();
   tbody.innerHTML = "";
 
-  let total = 0, good = 0, near = 0, danger = 0, expired = 0;
-  let visibleCount = 0;
+  var total = 0, good = 0, near = 0, danger = 0, expired = 0;
+  var visibleCount = 0;
 
-  products.forEach((p, index) => {
-    const days = calcDays(p.expiryDate);
-    const status = getStatus(days);
+  for (var i = 0; i < products.length; i++) {
+    var p = products[i];
+    var days = calcDays(p.expiryDate);
+    var status = getStatus(days);
 
     total++;
     if (status === "سليم") good++;
@@ -411,15 +420,15 @@ function renderTable() {
     else if (status === "خطر") danger++;
     else if (status === "منتهي") expired++;
 
-    const matchSearch = !search || p.name.toLowerCase().includes(search) || p.barcode.toLowerCase().includes(search);
-    const matchFilter = currentFilter === "all" || status === currentFilter;
+    var matchSearch = !search || p.name.toLowerCase().indexOf(search) !== -1 || p.barcode.toLowerCase().indexOf(search) !== -1;
+    var matchFilter = currentFilter === "all" || status === currentFilter;
 
     if (matchSearch && matchFilter) {
       visibleCount++;
-      const tr = document.createElement("tr");
+      var tr = document.createElement("tr");
       tr.className = getRowClass(status);
       tr.innerHTML = `
-        <td>${index + 1}</td>
+        <td>${i + 1}</td>
         <td>${escapeHtml(p.name)}</td>
         <td>${p.quantity}</td>
         <td>${escapeHtml(p.barcode)}</td>
@@ -427,15 +436,14 @@ function renderTable() {
         <td>${days}</td>
         <td>${status}</td>
         <td>
-          <button type="button" class="actions-btn" style="background:#2563eb;" onclick="editProduct(${index})">تعديل</button>
-          <button type="button" class="actions-btn" style="background:#dc2626;" onclick="deleteProduct(${index})">حذف</button>
+          <button type="button" class="actions-btn" style="background:#2563eb;" onclick="editProduct(${i}); return false;">تعديل</button>
+          <button type="button" class="actions-btn" style="background:#dc2626;" onclick="deleteProduct(${i}); return false;">حذف</button>
         </td>
       `;
       tbody.appendChild(tr);
     }
-  });
+  }
 
-  // Update counts
   document.getElementById("totalCount").textContent = total;
   document.getElementById("goodCount").textContent = good;
   document.getElementById("nearCount").textContent = near;
@@ -446,20 +454,21 @@ function renderTable() {
 }
 
 function escapeHtml(text) {
-  const div = document.createElement("div");
+  var div = document.createElement("div");
   div.textContent = text;
   return div.innerHTML;
 }
 
 // ===== EDIT / DELETE =====
 function editProduct(index) {
-  const p = products[index];
+  var p = products[index];
   document.getElementById("productName").value = p.name;
   document.getElementById("quantity").value = p.quantity;
   document.getElementById("barcode").value = p.barcode;
   document.getElementById("expiryDate").value = p.expiryDate;
   editIndex = index;
   window.scrollTo({ top: 0, behavior: "smooth" });
+  return false;
 }
 
 function deleteProduct(index) {
@@ -468,21 +477,23 @@ function deleteProduct(index) {
     saveData();
     renderTable();
   }
+  return false;
 }
 
 // ===== FILTER =====
 function setFilter(status) {
   currentFilter = status;
   renderTable();
+  return false;
 }
 
 // ===== MODAL (Card Click) =====
 function openFilterModal(status) {
-  const modal = document.getElementById("filterModal");
-  const tbody = document.getElementById("modalTableBody");
-  const title = document.getElementById("modalTitle");
+  var modal = document.getElementById("filterModal");
+  var tbody = document.getElementById("modalTableBody");
+  var title = document.getElementById("modalTitle");
 
-  const titles = {
+  var titles = {
     "all": "جميع المنتجات",
     "سليم": "المنتجات السليمة",
     "قريب انتهاء": "المنتجات قريبة الانتهاء",
@@ -492,14 +503,15 @@ function openFilterModal(status) {
   title.textContent = titles[status] || "المنتجات";
 
   tbody.innerHTML = "";
-  let count = 0;
+  var count = 0;
 
-  products.forEach((p, index) => {
-    const days = calcDays(p.expiryDate);
-    const st = getStatus(days);
+  for (var i = 0; i < products.length; i++) {
+    var p = products[i];
+    var days = calcDays(p.expiryDate);
+    var st = getStatus(days);
     if (status === "all" || st === status) {
       count++;
-      const tr = document.createElement("tr");
+      var tr = document.createElement("tr");
       tr.className = getRowClass(st);
       tr.innerHTML = `
         <td>${count}</td>
@@ -512,17 +524,19 @@ function openFilterModal(status) {
       `;
       tbody.appendChild(tr);
     }
-  });
+  }
 
   if (count === 0) {
     tbody.innerHTML = `<tr><td colspan="7" style="padding:30px;color:#6b7280;">لا توجد منتجات في هذا التصنيف</td></tr>`;
   }
 
   modal.classList.add("active");
+  return false;
 }
 
 function closeFilterModal() {
   document.getElementById("filterModal").classList.remove("active");
+  return false;
 }
 
 // Close modal on overlay click
@@ -532,12 +546,12 @@ document.getElementById("filterModal").addEventListener("click", function(e) {
 
 // ===== SCANNER =====
 function openScannerPage() {
-  const scanWindow = window.open("", "_blank", "width=500,height=700");
+  var scanWindow = window.open("", "_blank", "width=500,height=700");
   if (!scanWindow) {
     alert("تم حظر النافذة المنبثقة. يرجى السماح بالنوافذ المنبثقة.");
-    return;
+    return false;
   }
-  const html = `<!DOCTYPE html>
+  var html = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -568,17 +582,17 @@ body { margin: 0; background: #000; overflow: hidden; font-family: Tahoma; }
 <div class="scan-box"></div>
 <div class="ok" id="ok">✅</div>
 <script>
-  const scanner = new Html5Qrcode("reader");
+  var scanner = new Html5Qrcode("reader");
   scanner.start(
     { facingMode: "environment" },
     { fps: 20, qrbox: { width: 250, height: 250 }, aspectRatio: 1 },
-    (decodedText) => {
+    function(decodedText) {
       if (navigator.vibrate) navigator.vibrate(300);
       document.getElementById("ok").style.display = "block";
       window.opener.document.getElementById("barcode").value = decodedText;
-      setTimeout(() => { scanner.stop(); window.close(); }, 1000);
+      setTimeout(function() { scanner.stop(); window.close(); }, 1000);
     },
-    (errorMessage) => {}
+    function(errorMessage) {}
   );
 <\/script>
 </body>
@@ -586,14 +600,17 @@ body { margin: 0; background: #000; overflow: hidden; font-family: Tahoma; }
   scanWindow.document.open();
   scanWindow.document.write(html);
   scanWindow.document.close();
+  return false;
 }
 
 // ===== EXPORT =====
 function exportExcel() {
-  const data = products.map((p, i) => {
-    const days = calcDays(p.expiryDate);
-    const status = getStatus(days);
-    return {
+  var data = [];
+  for (var i = 0; i < products.length; i++) {
+    var p = products[i];
+    var days = calcDays(p.expiryDate);
+    var status = getStatus(days);
+    data.push({
       "م": i + 1,
       "اسم المنتج": p.name,
       "الكمية": p.quantity,
@@ -601,74 +618,30 @@ function exportExcel() {
       "تاريخ الانتهاء": p.expiryDate,
       "المتبقي (يوم)": days,
       "الحالة": status
-    };
-  });
-  const ws = XLSX.utils.json_to_sheet(data);
-  const wb = XLSX.utils.book_new();
+    });
+  }
+  var ws = XLSX.utils.json_to_sheet(data);
+  var wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "المنتجات");
   XLSX.writeFile(wb, "تقرير_المنتجات.xlsx");
+  return false;
 }
 
 function exportPDF() {
-  const area = document.getElementById("reportArea");
-  html2canvas(area, { scale: 2 }).then(canvas => {
-    const imgData = canvas.toDataURL("image/png");
-    const pdf = new jspdf.jsPDF("l", "mm", "a4");
-    const width = pdf.internal.pageSize.getWidth();
-    const height = canvas.height * width / canvas.width;
+  var area = document.getElementById("reportArea");
+  html2canvas(area, { scale: 2 }).then(function(canvas) {
+    var imgData = canvas.toDataURL("image/png");
+    var pdf = new jspdf.jsPDF("l", "mm", "a4");
+    var width = pdf.internal.pageSize.getWidth();
+    var height = canvas.height * width / canvas.width;
     pdf.addImage(imgData, "PNG", 0, 0, width, height);
     pdf.save("تقرير_المنتجات.pdf");
   });
+  return false;
 }
 
-// ===== EVENT LISTENERS - FIXED =====
-// Use DOMContentLoaded to ensure elements exist
-document.addEventListener("DOMContentLoaded", function() {
-  console.log("DOM loaded, attaching listeners...");
-
-  const addBtn = document.getElementById("addBtn");
-  const scanBtn = document.getElementById("scanBtn");
-  const searchInput = document.getElementById("searchInput");
-  const expiryDate = document.getElementById("expiryDate");
-
-  if (addBtn) {
-    addBtn.addEventListener("click", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      console.log("Add button clicked!");
-      addProduct();
-    });
-  }
-
-  if (scanBtn) {
-    scanBtn.addEventListener("click", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      openScannerPage();
-    });
-  }
-
-  if (searchInput) {
-    searchInput.addEventListener("input", renderTable);
-  }
-
-  if (expiryDate) {
-    expiryDate.addEventListener("keypress", function(e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        addProduct();
-      }
-    });
-  }
-
-  renderTable();
-});
-
-// Prevent any form submission on the page
-document.addEventListener("submit", function(e) {
-  e.preventDefault();
-  console.log("Form submission prevented!");
-});
+// ===== INIT =====
+renderTable();
 </script>
 
 </body>
