@@ -290,7 +290,7 @@ tr:hover { background: #f8fafc; }
   <div class="modal-box">
     <div class="modal-header">
       <h3 id="modalTitle">المنتجات</h3>
-      <button class="modal-close" onclick="closeFilterModal()">×</button>
+      <button type="button" class="modal-close" onclick="closeFilterModal()">×</button>
     </div>
     <div class="modal-body">
       <table id="modalTable">
@@ -346,20 +346,24 @@ function getRowClass(status) {
 
 // ===== ADD PRODUCT =====
 function addProduct() {
+  console.log("addProduct called!");
+
   const name = document.getElementById("productName").value.trim();
   const quantity = document.getElementById("quantity").value || 1;
   const barcode = document.getElementById("barcode").value.trim();
   const expiryDate = document.getElementById("expiryDate").value;
 
+  console.log("Values:", {name, quantity, barcode, expiryDate});
+
   if (!barcode) {
     alert("⚠️ قم بإدخال الباركود أو مسحه");
     document.getElementById("barcode").focus();
-    return;
+    return false;
   }
   if (!expiryDate) {
     alert("⚠️ حدد تاريخ الانتهاء");
     document.getElementById("expiryDate").focus();
-    return;
+    return false;
   }
 
   const item = {
@@ -385,6 +389,7 @@ function addProduct() {
   saveData();
   renderTable();
   alert("✅ تمت إضافة المنتج بنجاح");
+  return false;
 }
 
 // ===== RENDER TABLE =====
@@ -616,18 +621,54 @@ function exportPDF() {
   });
 }
 
-// ===== EVENT LISTENERS =====
-document.getElementById("addBtn").addEventListener("click", addProduct);
-document.getElementById("scanBtn").addEventListener("click", openScannerPage);
-document.getElementById("searchInput").addEventListener("input", renderTable);
+// ===== EVENT LISTENERS - FIXED =====
+// Use DOMContentLoaded to ensure elements exist
+document.addEventListener("DOMContentLoaded", function() {
+  console.log("DOM loaded, attaching listeners...");
 
-// Allow Enter key to add product
-document.getElementById("expiryDate").addEventListener("keypress", function(e) {
-  if (e.key === "Enter") addProduct();
+  const addBtn = document.getElementById("addBtn");
+  const scanBtn = document.getElementById("scanBtn");
+  const searchInput = document.getElementById("searchInput");
+  const expiryDate = document.getElementById("expiryDate");
+
+  if (addBtn) {
+    addBtn.addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      console.log("Add button clicked!");
+      addProduct();
+    });
+  }
+
+  if (scanBtn) {
+    scanBtn.addEventListener("click", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openScannerPage();
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", renderTable);
+  }
+
+  if (expiryDate) {
+    expiryDate.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addProduct();
+      }
+    });
+  }
+
+  renderTable();
 });
 
-// Init
-window.addEventListener("DOMContentLoaded", renderTable);
+// Prevent any form submission on the page
+document.addEventListener("submit", function(e) {
+  e.preventDefault();
+  console.log("Form submission prevented!");
+});
 </script>
 
 </body>
