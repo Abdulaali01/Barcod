@@ -4,7 +4,7 @@
 <head>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>نظام مراقبة انتهاء المنتجات</title>
 
@@ -161,24 +161,40 @@ left:0;
 width:100%;
 height:100%;
 background:#000;
-z-index:9999;
+z-index:99999;
 display:none;
 }
 
 #reader{
-width:100%;
-height:100%;
+width:100vw;
+height:100vh;
+position:relative;
+overflow:hidden;
+background:#000;
 }
 
 .closeScan{
 position:absolute;
 top:20px;
 left:20px;
-z-index:99999;
+z-index:999999;
 background:red;
 padding:12px 18px;
 border-radius:10px;
 font-size:18px;
+}
+
+.scan-frame{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:250px;
+height:250px;
+border:4px solid #fff;
+border-radius:20px;
+box-shadow:0 0 0 9999px rgba(0,0,0,.4);
+z-index:9999;
 }
 
 @media(max-width:700px){
@@ -206,6 +222,8 @@ padding:6px;
 </button>
 
 <div id="reader"></div>
+
+<div class="scan-frame"></div>
 
 </div>
 
@@ -442,11 +460,8 @@ products.push(item);
 }
 
 document.getElementById("productName").value = "";
-
 document.getElementById("quantity").value = "";
-
 document.getElementById("barcode").value = "";
-
 document.getElementById("expiryDate").value = "";
 
 saveData();
@@ -484,11 +499,8 @@ const status = getStatus(days);
 total++;
 
 if(status==="سليم") good++;
-
 if(status==="قريب انتهاء") near++;
-
 if(status==="خطر") danger++;
-
 if(status==="منتهي") expired++;
 
 const matchSearch =
@@ -549,11 +561,8 @@ function editProduct(index){
 const p = products[index];
 
 document.getElementById("productName").value = p.name;
-
 document.getElementById("quantity").value = p.quantity;
-
 document.getElementById("barcode").value = p.barcode;
-
 document.getElementById("expiryDate").value = p.expiryDate;
 
 editIndex = index;
@@ -586,29 +595,70 @@ function startBarcode(){
 
 document.getElementById("scannerBox").style.display = "block";
 
+document.getElementById("reader").innerHTML = "";
+
 scanner = new Html5Qrcode("reader");
 
 scanner.start(
 
 {
-facingMode:"environment"
+facingMode:{
+exact:"environment"
+}
 },
 
 {
-fps:10,
-qrbox:{width:300,height:300}
+fps:20,
+
+qrbox:{
+width:250,
+height:250
+},
+
+aspectRatio:1
+
 },
 
 (decodedText)=>{
 
 navigator.vibrate?.(300);
 
+const beep = new Audio(
+"https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"
+);
+
+beep.play();
+
 document.getElementById("barcode").value =
 decodedText;
 
+document.getElementById("reader").innerHTML += `
+
+<div style="
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:120px;
+color:#00ff00;
+font-weight:bold;
+z-index:999999;
+text-shadow:0 0 20px #000;
+">
+
+✅
+
+</div>
+
+`;
+
+setTimeout(()=>{
+
 closeScanner();
 
-alert("✅ تم مسح الباركود");
+alert("✅ تم قراءة الباركود");
+
+},1000);
 
 },
 
