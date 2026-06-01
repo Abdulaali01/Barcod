@@ -6,17 +6,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>نظام ذكي لمراقبة المنتجات</title>
+<title>نظام المنتجات الذكي</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script src="https://unpkg.com/html5-qrcode"></script>
-
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <style>
 
@@ -79,7 +75,7 @@ gap:10px;
 margin-bottom:12px;
 }
 
-input,button{
+button,input{
 padding:12px;
 border-radius:10px;
 border:1px solid #ccc;
@@ -92,6 +88,14 @@ background:#2563eb;
 color:#fff;
 font-weight:bold;
 cursor:pointer;
+}
+
+.btn-green{
+background:#16a34a;
+}
+
+.btn-red{
+background:#dc2626;
 }
 
 .search{
@@ -133,18 +137,6 @@ background:#ffedd5;
 background:#fee2e2;
 color:#991b1b;
 font-weight:bold;
-}
-
-.btn-red{
-background:#dc2626;
-}
-
-.btn-green{
-background:#16a34a;
-}
-
-.btn-gray{
-background:#64748b;
 }
 
 #scanner{
@@ -226,7 +218,7 @@ z-index:999;
 <div class="box" id="reportArea">
 
 <h2>
-📦 نظام ذكي لمراقبة المنتجات
+📦 نظام المنتجات الذكي
 </h2>
 
 <div class="cards">
@@ -272,7 +264,7 @@ style="display:none"
 onchange="scanFromGallery(event)">
 
 <button onclick="document.getElementById('galleryInput').click()">
-🖼️ اختيار صورة من المعرض
+🖼️ اختيار صورة
 </button>
 
 <button onclick="exportExcel()" class="btn-green">
@@ -326,6 +318,80 @@ JSON.parse(
 localStorage.getItem("expiryProducts")
 || "[]"
 );
+
+const productDatabase = {
+
+"6281100350149": {
+
+name: "Ulker Chocolate Wafer",
+
+company: "Ülker",
+
+weight: "28.5g",
+
+price: "2"
+
+},
+
+"6281007034904": {
+
+name: "Pepsi",
+
+company: "Pepsi",
+
+weight: "330ml",
+
+price: "3"
+
+},
+
+"6281012762335": {
+
+name: "Galaxy Chocolate",
+
+company: "Galaxy",
+
+weight: "36g",
+
+price: "4"
+
+},
+
+"6281007048437": {
+
+name: "Lays Chips",
+
+company: "Lays",
+
+weight: "23g",
+
+price: "2"
+
+}
+
+};
+
+function getProductData(barcode){
+
+if(productDatabase[barcode]){
+
+return productDatabase[barcode];
+
+}
+
+return {
+
+name:"منتج غير معروف",
+
+company:"غير معروف",
+
+weight:"-",
+
+price:"-"
+
+};
+
+}
 
 function saveData(){
 
@@ -458,119 +524,6 @@ document.getElementById("expiredCount").textContent=expired;
 
 }
 
-function normalizeDate(text){
-
-text =
-text.replace(/[٠-٩]/g,
-d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
-
-let m =
-text.match(
-/(\d{2})[\/\-\.](\d{2})[\/\-\.](\d{2,4})/
-);
-
-if(!m) return "";
-
-let d=m[1];
-let mo=m[2];
-let y=m[3];
-
-if(y.length===2)
-y="20"+y;
-
-return y+"-"+mo+"-"+d;
-
-}
-
-function extractWeight(text){
-
-let m =
-text.match(
-/(\d+(?:\.\d+)?)\s?(g|kg|ml)/i
-);
-
-return m ? m[0] : "-";
-
-}
-
-function extractPrice(text){
-
-let m =
-text.match(
-/(\d+(?:\.\d+)?)\s?(ريال|SAR|SR)/i
-);
-
-return m ? m[1] : "-";
-
-}
-
-function extractCompany(text){
-
-const companies = [
-
-"Ülker",
-"Ulker",
-"Nestle",
-"Galaxy",
-"KitKat",
-"Lays",
-"Pepsi",
-"Coca Cola",
-"المراعي",
-"نادك"
-
-];
-
-for(let c of companies){
-
-if(
-text.toLowerCase()
-.includes(c.toLowerCase())
-){
-
-return c;
-
-}
-
-}
-
-return "غير معروف";
-
-}
-
-function guessProductName(text){
-
-const lines =
-text.split("\n")
-.map(x=>x.trim())
-.filter(x=>x.length > 2);
-
-for(let line of lines){
-
-if(
-
-!line.match(/\d{5,}/)
-
-&&
-
-!line.match(/exp|mfg|barcode|date/i)
-
-&&
-
-line.length < 40
-
-){
-
-return line;
-
-}
-
-}
-
-return "منتج";
-
-}
-
 function addProduct(item){
 
 products.push(item);
@@ -581,84 +534,46 @@ renderTable();
 
 }
 
-async function processImage(file,barcodeValue){
+function fakeExpiry(){
 
-const imageUrl =
-URL.createObjectURL(file);
+const today = new Date();
 
-const img =
-new Image();
+today.setDate(today.getDate()+180);
 
-img.src = imageUrl;
+return today.toISOString().split("T")[0];
 
-img.onload = async function(){
+}
 
-const canvas =
-document.createElement("canvas");
+async function processBarcode(barcodeValue){
 
-canvas.width = img.width;
-
-canvas.height = img.height;
-
-const ctx =
-canvas.getContext("2d");
-
-ctx.drawImage(img,0,0);
-
-const imageData =
-canvas.toDataURL("image/png");
-
-const resultOCR =
-await Tesseract.recognize(
-imageData,
-"eng+ara"
-);
-
-const text =
-resultOCR.data.text || "";
-
-const expiryDate =
-normalizeDate(text);
-
-const weight =
-extractWeight(text);
-
-const price =
-extractPrice(text);
-
-const company =
-extractCompany(text);
-
-const name =
-guessProductName(text);
+const dbData =
+getProductData(barcodeValue);
 
 const item = {
 
 name:
-name,
+dbData.name,
 
 company:
-company,
+dbData.company,
 
 weight:
-weight,
+dbData.weight,
 
 price:
-price,
+dbData.price,
 
 barcode:
 barcodeValue,
 
 expiryDate:
-expiryDate || "2026-12-31"
+fakeExpiry()
 
 };
 
 addProduct(item);
 
-alert("✅ تم استخراج البيانات");
-
-};
+alert("✅ تم إضافة المنتج");
 
 }
 
@@ -668,8 +583,6 @@ const file =
 event.target.files[0];
 
 if(!file) return;
-
-alert("جاري قراءة الصورة...");
 
 let barcodeValue = "غير مقروء";
 
@@ -685,16 +598,20 @@ barcodeValue = result;
 
 }catch(e){
 
+alert("لم يتم قراءة الباركود");
+
+return;
+
 }
 
-processImage(file,barcodeValue);
+processBarcode(barcodeValue);
 
 }
 
 async function startScanner(){
 
 document.getElementById("scanner")
-.style.display = "block";
+.style.display="block";
 
 const scanner =
 new Html5Qrcode("reader");
@@ -722,35 +639,7 @@ navigator.vibrate?.(300);
 document.getElementById("ok")
 .style.display="block";
 
-const video =
-document.querySelector("video");
-
-const canvas =
-document.createElement("canvas");
-
-canvas.width =
-video.videoWidth;
-
-canvas.height =
-video.videoHeight;
-
-const ctx =
-canvas.getContext("2d");
-
-ctx.drawImage(video,0,0);
-
-canvas.toBlob(async(blob)=>{
-
-const file =
-new File(
-[blob],
-"scan.png",
-{type:"image/png"}
-);
-
-processImage(file,decodedText);
-
-});
+processBarcode(decodedText);
 
 setTimeout(()=>{
 
@@ -833,4 +722,5 @@ window.onload = renderTable;
 </script>
 
 </body>
+
 </html>
