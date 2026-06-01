@@ -4,15 +4,19 @@
 <head>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>نظام المنتجات الذكي</title>
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>
+نظام مراقبة انتهاء المنتجات
+</title>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
-<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
 
@@ -21,104 +25,195 @@ box-sizing:border-box;
 }
 
 body{
+
 font-family:Tahoma,Arial;
+
 background:#f4f6fb;
+
 margin:0;
+
 padding:15px;
+
+color:#111827;
+
 }
 
 .box{
+
 max-width:1400px;
+
 margin:auto;
+
 background:#fff;
-padding:18px;
+
+padding:20px;
+
 border-radius:18px;
+
 box-shadow:0 4px 20px #0001;
+
 }
 
 h2{
+
 text-align:center;
+
 margin-bottom:20px;
+
 }
 
 .cards{
+
 display:grid;
-grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+
+grid-template-columns:
+repeat(auto-fit,minmax(180px,1fr));
+
 gap:10px;
+
 margin-bottom:15px;
+
 }
 
 .card{
+
 padding:18px;
+
 border-radius:14px;
+
 color:#fff;
+
 text-align:center;
+
 font-weight:bold;
+
+font-size:18px;
+
 }
 
 .card span{
+
 display:block;
-font-size:32px;
-margin-top:8px;
+
+font-size:34px;
+
+margin-top:10px;
+
 }
 
-.total{background:#2563eb;}
-.good{background:#16a34a;}
-.near{background:#eab308;}
-.danger{background:#f97316;}
-.expired{background:#dc2626;}
+.total{
+background:#2563eb;
+}
+
+.good{
+background:#16a34a;
+}
+
+.near{
+background:#eab308;
+}
+
+.danger{
+background:#f97316;
+}
+
+.expired{
+background:#dc2626;
+}
 
 .controls{
+
 display:grid;
-grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+
+grid-template-columns:
+repeat(auto-fit,minmax(180px,1fr));
+
 gap:10px;
-margin-bottom:12px;
+
+margin-bottom:15px;
+
 }
 
-button,input{
+input,button{
+
 padding:12px;
+
 border-radius:10px;
+
 border:1px solid #ccc;
+
 font-size:15px;
+
 }
 
 button{
+
 border:none;
-background:#2563eb;
-color:#fff;
-font-weight:bold;
+
 cursor:pointer;
+
+background:#2563eb;
+
+color:#fff;
+
+font-weight:bold;
+
 }
 
-.btn-green{
-background:#16a34a;
+button:hover{
+
+opacity:.9;
+
 }
 
 .btn-red{
 background:#dc2626;
 }
 
+.btn-green{
+background:#16a34a;
+}
+
+.btn-gray{
+background:#64748b;
+}
+
 .search{
+
 width:100%;
+
 margin-bottom:10px;
+
 }
 
 table{
+
 width:100%;
+
 border-collapse:collapse;
+
 margin-top:10px;
+
 }
 
 th,td{
+
 border:1px solid #ddd;
-padding:8px;
+
+padding:10px;
+
 text-align:center;
+
 font-size:14px;
+
 }
 
 th{
+
 background:#0f172a;
+
 color:#fff;
+
 }
 
 .good-row{
@@ -134,66 +229,34 @@ background:#ffedd5;
 }
 
 .expired-row{
+
 background:#fee2e2;
+
 color:#991b1b;
+
 font-weight:bold;
-}
-
-#scanner{
-position:fixed;
-top:0;
-left:0;
-width:100%;
-height:100%;
-background:#000;
-display:none;
-z-index:99999;
-}
-
-#reader{
-width:100%;
-height:100%;
-}
-
-.scan-box{
-
-position:absolute;
-
-top:50%;
-left:50%;
-
-transform:translate(-50%,-50%);
-
-width:260px;
-height:260px;
-
-border:4px solid #fff;
-
-border-radius:24px;
-
-box-shadow:
-0 0 0 9999px rgba(0,0,0,.5);
-
-z-index:9;
 
 }
 
-.ok{
+.actions button{
 
-position:absolute;
+padding:6px 10px;
 
-top:50%;
-left:50%;
+margin:2px;
 
-transform:translate(-50%,-50%);
+font-size:12px;
 
-font-size:120px;
+}
 
-color:#00ff00;
+@media(max-width:700px){
 
-display:none;
+table{
+font-size:12px;
+}
 
-z-index:999;
+th,td{
+padding:6px;
+}
 
 }
 
@@ -203,33 +266,21 @@ z-index:999;
 
 <body>
 
-<div id="scanner">
-
-<div id="reader"></div>
-
-<div class="scan-box"></div>
-
-<div class="ok" id="ok">
-✅
-</div>
-
-</div>
-
 <div class="box" id="reportArea">
 
 <h2>
-📦 نظام المنتجات الذكي
+📦 نظام مراقبة انتهاء المنتجات الغذائية
 </h2>
 
 <div class="cards">
 
 <div class="card total">
-الإجمالي
+إجمالي المنتجات
 <span id="totalCount">0</span>
 </div>
 
 <div class="card good">
-سليم
+السليمة
 <span id="goodCount">0</span>
 </div>
 
@@ -252,27 +303,25 @@ z-index:999;
 
 <div class="controls">
 
-<button onclick="startScanner()">
-📷 مسح بالكاميرا
+<input id="productName"
+placeholder="اسم المنتج">
+
+<input id="quantity"
+type="number"
+placeholder="الكمية">
+
+<input id="barcode"
+placeholder="الباركود">
+
+<input id="expiryDate"
+type="date">
+
+<button onclick="openScannerPage()">
+📷 امسح الباركود
 </button>
 
-<input
-type="file"
-id="galleryInput"
-accept="image/*"
-style="display:none"
-onchange="scanFromGallery(event)">
-
-<button onclick="document.getElementById('galleryInput').click()">
-🖼️ اختيار صورة
-</button>
-
-<button onclick="exportExcel()" class="btn-green">
-📊 Excel
-</button>
-
-<button onclick="exportPDF()" class="btn-red">
-📄 PDF
+<button onclick="addProduct()">
+➕ إضافة المنتج
 </button>
 
 </div>
@@ -281,7 +330,44 @@ onchange="scanFromGallery(event)">
 class="search"
 id="searchInput"
 oninput="renderTable()"
-placeholder="🔍 بحث">
+placeholder="🔍 بحث باسم المنتج أو الباركود">
+
+<div class="controls">
+
+<button onclick="filterStatus('all')"
+class="btn-gray">
+عرض الكل
+</button>
+
+<button onclick="filterStatus('سليم')"
+class="btn-green">
+السليمة
+</button>
+
+<button onclick="filterStatus('قريب انتهاء')">
+قريب انتهاء
+</button>
+
+<button onclick="filterStatus('خطر')">
+الخطر
+</button>
+
+<button onclick="filterStatus('منتهي')"
+class="btn-red">
+المنتهية
+</button>
+
+<button onclick="exportExcel()"
+class="btn-green">
+📊 تصدير Excel
+</button>
+
+<button onclick="exportPDF()"
+class="btn-red">
+📄 تصدير PDF
+</button>
+
+</div>
 
 <table id="productsTable">
 
@@ -290,14 +376,13 @@ placeholder="🔍 بحث">
 <tr>
 
 <th>#</th>
-<th>المنتج</th>
-<th>الشركة</th>
-<th>الوزن</th>
-<th>السعر</th>
+<th>اسم المنتج</th>
+<th>الكمية</th>
 <th>الباركود</th>
 <th>الانتهاء</th>
 <th>المتبقي</th>
 <th>الحالة</th>
+<th>الإجراء</th>
 
 </tr>
 
@@ -309,8 +394,6 @@ placeholder="🔍 بحث">
 
 </div>
 
-<div id="reader-temp" style="display:none"></div>
-
 <script>
 
 let products =
@@ -319,79 +402,9 @@ localStorage.getItem("expiryProducts")
 || "[]"
 );
 
-const productDatabase = {
+let currentFilter = "all";
 
-"6281100350149": {
-
-name: "Ulker Chocolate Wafer",
-
-company: "Ülker",
-
-weight: "28.5g",
-
-price: "2"
-
-},
-
-"6281007034904": {
-
-name: "Pepsi",
-
-company: "Pepsi",
-
-weight: "330ml",
-
-price: "3"
-
-},
-
-"6281012762335": {
-
-name: "Galaxy Chocolate",
-
-company: "Galaxy",
-
-weight: "36g",
-
-price: "4"
-
-},
-
-"6281007048437": {
-
-name: "Lays Chips",
-
-company: "Lays",
-
-weight: "23g",
-
-price: "2"
-
-}
-
-};
-
-function getProductData(barcode){
-
-if(productDatabase[barcode]){
-
-return productDatabase[barcode];
-
-}
-
-return {
-
-name:"منتج غير معروف",
-
-company:"غير معروف",
-
-weight:"-",
-
-price:"-"
-
-};
-
-}
+let editIndex = null;
 
 function saveData(){
 
@@ -415,7 +428,7 @@ expiry.setHours(0,0,0,0);
 return Math.ceil(
 (expiry - today)
 /
-(1000*60*60*24)
+(1000 * 60 * 60 * 24)
 );
 
 }
@@ -437,16 +450,93 @@ return "سليم";
 
 function getRowClass(status){
 
-if(status==="منتهي")
+if(status === "منتهي")
 return "expired-row";
 
-if(status==="خطر")
+if(status === "خطر")
 return "danger-row";
 
-if(status==="قريب انتهاء")
+if(status === "قريب انتهاء")
 return "near-row";
 
 return "good-row";
+
+}
+
+function addProduct(){
+
+const name =
+document.getElementById("productName")
+.value.trim();
+
+const quantity =
+document.getElementById("quantity")
+.value || 1;
+
+const barcode =
+document.getElementById("barcode")
+.value.trim();
+
+const expiryDate =
+document.getElementById("expiryDate")
+.value;
+
+if(!barcode){
+
+alert("قم بمسح الباركود");
+
+return;
+
+}
+
+if(!expiryDate){
+
+alert("حدد تاريخ الانتهاء");
+
+return;
+
+}
+
+const finalName =
+name || "منتج " + barcode;
+
+const item = {
+
+name: finalName,
+
+quantity: quantity,
+
+barcode: barcode,
+
+expiryDate: expiryDate
+
+};
+
+if(editIndex !== null){
+
+products[editIndex] = item;
+
+editIndex = null;
+
+}else{
+
+products.push(item);
+
+}
+
+document.getElementById("productName").value = "";
+
+document.getElementById("quantity").value = "";
+
+document.getElementById("barcode").value = "";
+
+document.getElementById("expiryDate").value = "";
+
+saveData();
+
+renderTable();
+
+alert("✅ تمت إضافة المنتج");
 
 }
 
@@ -459,16 +549,16 @@ document.querySelector(
 
 tbody.innerHTML = "";
 
+const search =
+document.getElementById("searchInput")
+.value
+.toLowerCase();
+
 let total=0;
 let good=0;
 let near=0;
 let danger=0;
 let expired=0;
-
-const search =
-document.getElementById("searchInput")
-.value
-.toLowerCase();
 
 products.forEach((p,index)=>{
 
@@ -478,19 +568,32 @@ calcDays(p.expiryDate);
 const status =
 getStatus(days);
 
-const text =
-(p.name+" "+p.company+" "+p.barcode)
-.toLowerCase();
-
-if(!text.includes(search))
-return;
-
 total++;
 
 if(status==="سليم") good++;
 if(status==="قريب انتهاء") near++;
 if(status==="خطر") danger++;
 if(status==="منتهي") expired++;
+
+const matchSearch =
+
+p.name.toLowerCase()
+.includes(search)
+
+||
+
+p.barcode.toLowerCase()
+.includes(search);
+
+const matchFilter =
+
+currentFilter==="all"
+
+||
+
+status===currentFilter;
+
+if(matchSearch && matchFilter){
 
 const tr =
 document.createElement("tr");
@@ -501,32 +604,77 @@ getRowClass(status);
 tr.innerHTML = `
 
 <td>${index+1}</td>
+
 <td>${p.name}</td>
-<td>${p.company}</td>
-<td>${p.weight}</td>
-<td>${p.price}</td>
+
+<td>${p.quantity}</td>
+
 <td>${p.barcode}</td>
+
 <td>${p.expiryDate}</td>
+
 <td>${days}</td>
+
 <td>${status}</td>
+
+<td class="actions">
+
+<button onclick="editProduct(${index})">
+تعديل
+</button>
+
+<button class="btn-red"
+onclick="deleteProduct(${index})">
+حذف
+</button>
+
+</td>
 
 `;
 
 tbody.appendChild(tr);
 
+}
+
 });
 
-document.getElementById("totalCount").textContent=total;
-document.getElementById("goodCount").textContent=good;
-document.getElementById("nearCount").textContent=near;
-document.getElementById("dangerCount").textContent=danger;
-document.getElementById("expiredCount").textContent=expired;
+document.getElementById("totalCount").textContent = total;
+
+document.getElementById("goodCount").textContent = good;
+
+document.getElementById("nearCount").textContent = near;
+
+document.getElementById("dangerCount").textContent = danger;
+
+document.getElementById("expiredCount").textContent = expired;
 
 }
 
-function addProduct(item){
+function editProduct(index){
 
-products.push(item);
+const p = products[index];
+
+document.getElementById("productName").value =
+p.name;
+
+document.getElementById("quantity").value =
+p.quantity;
+
+document.getElementById("barcode").value =
+p.barcode;
+
+document.getElementById("expiryDate").value =
+p.expiryDate;
+
+editIndex = index;
+
+}
+
+function deleteProduct(index){
+
+if(confirm("هل تريد حذف المنتج؟")){
+
+products.splice(index,1);
 
 saveData();
 
@@ -534,84 +682,120 @@ renderTable();
 
 }
 
-function fakeExpiry(){
+}
 
-const today = new Date();
+function filterStatus(status){
 
-today.setDate(today.getDate()+180);
+currentFilter = status;
 
-return today.toISOString().split("T")[0];
+renderTable();
 
 }
 
-async function processBarcode(barcodeValue){
+function openScannerPage(){
 
-const dbData =
-getProductData(barcodeValue);
+const scanWindow = window.open(
+"",
+"_blank",
+"width=500,height=700"
+);
 
-const item = {
+scanWindow.document.write(`
 
-name:
-dbData.name,
+<!DOCTYPE html>
 
-company:
-dbData.company,
+<html lang="ar" dir="rtl">
 
-weight:
-dbData.weight,
+<head>
 
-price:
-dbData.price,
+<meta charset="UTF-8">
 
-barcode:
-barcodeValue,
+<meta name="viewport"
+content="width=device-width,initial-scale=1">
 
-expiryDate:
-fakeExpiry()
+<title>ماسح الباركود</title>
 
-};
+<script src="https://unpkg.com/html5-qrcode"><\/script>
 
-addProduct(item);
+<style>
 
-alert("✅ تم إضافة المنتج");
+body{
 
-}
+margin:0;
 
-async function scanFromGallery(event){
+background:#000;
 
-const file =
-event.target.files[0];
+overflow:hidden;
 
-if(!file) return;
-
-let barcodeValue = "غير مقروء";
-
-try{
-
-const html5Qr =
-new Html5Qrcode("reader-temp");
-
-const result =
-await html5Qr.scanFile(file,true);
-
-barcodeValue = result;
-
-}catch(e){
-
-alert("لم يتم قراءة الباركود");
-
-return;
+font-family:Tahoma;
 
 }
 
-processBarcode(barcodeValue);
+#reader{
+
+width:100vw;
+
+height:100vh;
 
 }
 
-async function startScanner(){
+.scan-box{
 
-document.getElementById("scanner")
-.style.display="block";
+position:absolute;
+
+top:50%;
+left:50%;
+
+transform:translate(-50%,-50%);
+
+width:260px;
+height:260px;
+
+border:4px solid #fff;
+
+border-radius:25px;
+
+box-shadow:
+0 0 0 9999px rgba(0,0,0,.5);
+
+z-index:9999;
+
+}
+
+.ok{
+
+position:absolute;
+
+top:50%;
+left:50%;
+
+transform:translate(-50%,-50%);
+
+font-size:120px;
+
+color:#00ff00;
+
+display:none;
+
+z-index:999999;
+
+}
+
+<\/style>
+
+</head>
+
+<body>
+
+<div id="reader"></div>
+
+<div class="scan-box"></div>
+
+<div class="ok" id="ok">
+✅
+</div>
+
+<script>
 
 const scanner =
 new Html5Qrcode("reader");
@@ -628,43 +812,82 @@ fps:20,
 qrbox:{
 width:250,
 height:250
-}
+},
+
+aspectRatio:1
 
 },
 
-async(decodedText)=>{
+(decodedText)=>{
 
 navigator.vibrate?.(300);
 
 document.getElementById("ok")
-.style.display="block";
+.style.display = "block";
 
-processBarcode(decodedText);
+window.opener.document
+.getElementById("barcode")
+.value = decodedText;
 
 setTimeout(()=>{
 
 scanner.stop();
 
-document.getElementById("scanner")
-.style.display="none";
+window.close();
 
-document.getElementById("ok")
-.style.display="none";
-
-},1500);
+},1000);
 
 },
 
-()=>{}
+(errorMessage)=>{
+
+}
 
 );
+
+<\/script>
+
+</body>
+
+</html>
+
+`);
 
 }
 
 function exportExcel(){
 
+const data =
+products.map((p,i)=>{
+
+const days =
+calcDays(p.expiryDate);
+
+const status =
+getStatus(days);
+
+return {
+
+"م": i+1,
+
+"اسم المنتج": p.name,
+
+"الكمية": p.quantity,
+
+"الباركود": p.barcode,
+
+"الانتهاء": p.expiryDate,
+
+"المتبقي": days,
+
+"الحالة": status
+
+};
+
+});
+
 const ws =
-XLSX.utils.json_to_sheet(products);
+XLSX.utils.json_to_sheet(data);
 
 const wb =
 XLSX.utils.book_new();
@@ -677,47 +900,55 @@ ws,
 
 XLSX.writeFile(
 wb,
-"المنتجات.xlsx"
+"تقرير_المنتجات.xlsx"
 );
 
 }
 
 function exportPDF(){
 
-html2canvas(
-document.getElementById("reportArea"),
-{scale:2}
+const area =
+document.getElementById("reportArea");
 
-).then(canvas=>{
+html2canvas(area,{scale:2})
+.then(canvas=>{
+
+const imgData =
+canvas.toDataURL("image/png");
 
 const pdf =
 new jspdf.jsPDF("l","mm","a4");
 
-const img =
-canvas.toDataURL("image/png");
-
-const w =
+const width =
 pdf.internal.pageSize.getWidth();
 
-const h =
-canvas.height*w/canvas.width;
+const height =
+canvas.height * width
+/
+canvas.width;
 
 pdf.addImage(
-img,
+imgData,
 "PNG",
 0,
 0,
-w,
-h
+width,
+height
 );
 
-pdf.save("المنتجات.pdf");
+pdf.save(
+"تقرير_المنتجات.pdf"
+);
 
 });
 
 }
 
-window.onload = renderTable;
+window.onload = function(){
+
+renderTable();
+
+}
 
 </script>
 
