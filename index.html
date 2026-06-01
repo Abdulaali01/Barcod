@@ -68,7 +68,7 @@ margin-top:8px;
 
 .total{background:#2563eb;}
 .good{background:#16a34a;}
-near{background:#eab308;}
+.near{background:#eab308;}
 .danger{background:#f97316;}
 .expired{background:#dc2626;}
 
@@ -260,22 +260,27 @@ z-index:999;
 
 <div class="controls">
 
-<input id="productName" placeholder="اسم المنتج">
-
-<input id="company" placeholder="الشركة">
-
-<input id="weight" placeholder="الوزن">
-
-<input id="price" placeholder="السعر">
-
-<input id="quantity" type="number" value="1">
-
-<input id="barcode" placeholder="الباركود">
-
-<input id="expiryDate" type="date">
-
 <button onclick="startScanner()">
-📷 مسح المنتج
+📷 مسح بالكاميرا
+</button>
+
+<input
+type="file"
+id="galleryInput"
+accept="image/*"
+style="display:none"
+onchange="scanFromGallery(event)">
+
+<button onclick="document.getElementById('galleryInput').click()">
+🖼️ اختيار صورة من المعرض
+</button>
+
+<button onclick="exportExcel()" class="btn-green">
+📊 Excel
+</button>
+
+<button onclick="exportPDF()" class="btn-red">
+📄 PDF
 </button>
 
 </div>
@@ -297,7 +302,6 @@ placeholder="🔍 بحث">
 <th>الشركة</th>
 <th>الوزن</th>
 <th>السعر</th>
-<th>الكمية</th>
 <th>الباركود</th>
 <th>الانتهاء</th>
 <th>المتبقي</th>
@@ -312,6 +316,8 @@ placeholder="🔍 بحث">
 </table>
 
 </div>
+
+<div id="reader-temp" style="display:none"></div>
 
 <script>
 
@@ -350,11 +356,14 @@ return Math.ceil(
 
 function getStatus(days){
 
-if(days < 0) return "منتهي";
+if(days < 0)
+return "منتهي";
 
-if(days <= 7) return "خطر";
+if(days <= 7)
+return "خطر";
 
-if(days <= 30) return "قريب انتهاء";
+if(days <= 30)
+return "قريب انتهاء";
 
 return "سليم";
 
@@ -375,16 +384,6 @@ return "good-row";
 
 }
 
-function addProduct(data){
-
-products.push(data);
-
-saveData();
-
-renderTable();
-
-}
-
 function renderTable(){
 
 const tbody =
@@ -400,6 +399,11 @@ let near=0;
 let danger=0;
 let expired=0;
 
+const search =
+document.getElementById("searchInput")
+.value
+.toLowerCase();
+
 products.forEach((p,index)=>{
 
 const days =
@@ -407,6 +411,13 @@ calcDays(p.expiryDate);
 
 const status =
 getStatus(days);
+
+const text =
+(p.name+" "+p.company+" "+p.barcode)
+.toLowerCase();
+
+if(!text.includes(search))
+return;
 
 total++;
 
@@ -428,7 +439,6 @@ tr.innerHTML = `
 <td>${p.company}</td>
 <td>${p.weight}</td>
 <td>${p.price}</td>
-<td>${p.quantity}</td>
 <td>${p.barcode}</td>
 <td>${p.expiryDate}</td>
 <td>${days}</td>
@@ -494,6 +504,193 @@ return m ? m[1] : "-";
 
 }
 
+function extractCompany(text){
+
+const companies = [
+
+"Ülker",
+"Ulker",
+"Nestle",
+"Galaxy",
+"KitKat",
+"Lays",
+"Pepsi",
+"Coca Cola",
+"المراعي",
+"نادك"
+
+];
+
+for(let c of companies){
+
+if(
+text.toLowerCase()
+.includes(c.toLowerCase())
+){
+
+return c;
+
+}
+
+}
+
+return "غير معروف";
+
+}
+
+function guessProductName(text){
+
+const lines =
+text.split("\n")
+.map(x=>x.trim())
+.filter(x=>x.length > 2);
+
+for(let line of lines){
+
+if(
+
+!line.match(/\d{5,}/)
+
+&&
+
+!line.match(/exp|mfg|barcode|date/i)
+
+&&
+
+line.length < 40
+
+){
+
+return line;
+
+}
+
+}
+
+return "منتج";
+
+}
+
+function addProduct(item){
+
+products.push(item);
+
+saveData();
+
+renderTable();
+
+}
+
+async function processImage(file,barcodeValue){
+
+const imageUrl =
+URL.createObjectURL(file);
+
+const img =
+new Image();
+
+img.src = imageUrl;
+
+img.onload = async function(){
+
+const canvas =
+document.createElement("canvas");
+
+canvas.width = img.width;
+
+canvas.height = img.height;
+
+const ctx =
+canvas.getContext("2d");
+
+ctx.drawImage(img,0,0);
+
+const imageData =
+canvas.toDataURL("image/png");
+
+const resultOCR =
+await Tesseract.recognize(
+imageData,
+"eng+ara"
+);
+
+const text =
+resultOCR.data.text || "";
+
+const expiryDate =
+normalizeDate(text);
+
+const weight =
+extractWeight(text);
+
+const price =
+extractPrice(text);
+
+const company =
+extractCompany(text);
+
+const name =
+guessProductName(text);
+
+const item = {
+
+name:
+name,
+
+company:
+company,
+
+weight:
+weight,
+
+price:
+price,
+
+barcode:
+barcodeValue,
+
+expiryDate:
+expiryDate || "2026-12-31"
+
+};
+
+addProduct(item);
+
+alert("✅ تم استخراج البيانات");
+
+};
+
+}
+
+async function scanFromGallery(event){
+
+const file =
+event.target.files[0];
+
+if(!file) return;
+
+alert("جاري قراءة الصورة...");
+
+let barcodeValue = "غير مقروء";
+
+try{
+
+const html5Qr =
+new Html5Qrcode("reader-temp");
+
+const result =
+await html5Qr.scanFile(file,true);
+
+barcodeValue = result;
+
+}catch(e){
+
+}
+
+processImage(file,barcodeValue);
+
+}
+
 async function startScanner(){
 
 document.getElementById("scanner")
@@ -531,72 +728,39 @@ document.querySelector("video");
 const canvas =
 document.createElement("canvas");
 
-canvas.width = video.videoWidth;
+canvas.width =
+video.videoWidth;
 
-canvas.height = video.videoHeight;
+canvas.height =
+video.videoHeight;
 
 const ctx =
 canvas.getContext("2d");
 
 ctx.drawImage(video,0,0);
 
-const imageData =
-canvas.toDataURL("image/png");
+canvas.toBlob(async(blob)=>{
 
-const result =
-await Tesseract.recognize(
-imageData,
-"eng+ara"
+const file =
+new File(
+[blob],
+"scan.png",
+{type:"image/png"}
 );
 
-const text =
-result.data.text || "";
+processImage(file,decodedText);
 
-const expiryDate =
-normalizeDate(text);
-
-const weight =
-extractWeight(text);
-
-const price =
-extractPrice(text);
-
-const item = {
-
-name:
-"منتج " + decodedText,
-
-company:
-"Ülker",
-
-weight:
-weight,
-
-price:
-price,
-
-quantity:
-1,
-
-barcode:
-decodedText,
-
-expiryDate:
-expiryDate || "2026-12-31"
-
-};
-
-addProduct(item);
+});
 
 setTimeout(()=>{
 
 scanner.stop();
 
 document.getElementById("scanner")
-.style.display = "none";
+.style.display="none";
 
 document.getElementById("ok")
-.style.display = "none";
+.style.display="none";
 
 },1500);
 
